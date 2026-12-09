@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSHO Platform</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #142539;
+  --muted: #54677a;
+  --line: #e0e8ed;
+  --surface: #fff;
+  --canvas: #f2f6f8;
+  --brand: #08776b;
+  --brand-dark: #066256;
+  --brand-soft: #e3f5ef;
+  --nav: #122438;
+  --nav-ink: #d4e0ea;
+  --nav-muted: #a2b7ca;
+  --radius: 16px;
+  --shadow: 0 2px 5px #152e4010;
+  --header-height: 70px;
+  --sidebar-width: 246px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--canvas); font: 15px/1.5 Sarabun, 'Leelawadee UI', Tahoma, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; padding: 8px 15px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--brand); color: white; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+button:hover { background: var(--brand-dark); }
+:focus-visible { outline: 3px solid #18a898; outline-offset: 3px; }
+button:disabled { opacity: .48; cursor: default; }
+button.secondary { background: var(--surface); border-color: #ccd9e0; color: var(--ink); }
+button.secondary:hover:not(:disabled) { background: #eef7f7; border-color: #a7c6c2; }
+button.danger { background: #fff; color: #a7293c; border-color: #efcad2; }
+button.danger:hover:not(:disabled) { background: #fff0f3; }
+button.sm { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 19px; line-height: 1.35; }
+.muted { color: var(--muted); font-size: 13px; }
+
+#appHeader {
+  display: grid; grid-template-columns: var(--sidebar-width) 1fr;
+  position: sticky; top: 0; z-index: 10; height: var(--header-height);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px; padding: 0 18px;
+  background: var(--nav); color: white; border-bottom: 1px solid #ffffff19;
+}
+.brand strong { display: block; font-size: 17px; line-height: 1.2; letter-spacing: .06em; }
+.brand small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--nav-muted); white-space: nowrap; }
+.brand-mark {
+  display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center;
+  border-radius: 10px; background: #a7f3d8; color: #0b4a45;
+}
+.brand-mark::before {
+  content: ''; width: 18px; height: 18px; background: currentColor;
+  clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
+}
+.topbar {
+  display: flex; align-items: center; gap: 16px; padding: 0 clamp(18px, 3vw, 42px);
+  min-width: 0; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+#location { font-weight: 700; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+#identity {
+  display: flex; margin-left: auto; align-items: center; gap: 9px; color: var(--muted);
+  font-size: 12px; min-width: 0; max-width: 52%;
+}
+.identity-avatar {
+  display: grid; flex: 0 0 34px; height: 34px; place-items: center;
+  border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-size: 14px; font-weight: 800;
+}
+.identity-label { min-width: 0; }
+.identity-label b { display: block; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.identity-label small { display: block; font-size: 11.5px; }
+#menu, #scrim { display: none; }
+
+#nav {
+  position: fixed; inset: var(--header-height) auto 0 0; z-index: 9; width: var(--sidebar-width);
+  display: flex; flex-direction: column; padding: 16px 12px 12px; color: var(--nav-ink); background: var(--nav);
+}
+.nav-content { overflow: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #506477 transparent; }
+.nav-section-label { padding: 16px 10px 7px; color: var(--nav-muted); font-size: 12px; font-weight: 700; }
+#nav button, #nav summary {
+  display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: 100%;
+  margin: 1px 0; padding: 8px 10px; min-height: 40px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--nav-ink); box-shadow: none; font-size: 13.5px; text-align: left;
+}
+#nav button:hover, #nav summary:hover { background: #ffffff10; }
+#nav button[aria-current="page"] { color: #d3fff3; background: #244b4c; border-color: #33625f; }
+#nav summary { cursor: pointer; list-style: none; font-weight: 700; }
+#nav summary::-webkit-details-marker { display: none; }
+#nav summary::after {
+  content: ''; flex: 0 0 6px; height: 6px; margin: 0 2px 3px auto;
+  border-right: 1.5px solid var(--nav-muted); border-bottom: 1.5px solid var(--nav-muted); transform: rotate(-45deg);
+}
+#nav details[open] summary::after { transform: rotate(45deg); }
+#nav details[open] { background: #ffffff06; border-radius: 9px; }
+#nav button.nav-module { min-height: 34px; padding: 5px 8px 5px 33px; font-weight: 500; }
+.nav-icon { display: grid; place-items: center; width: 22px; flex: 0 0 22px; color: #a5e8d6; font-size: 17px; line-height: 1; }
+.nav-footer { border-top: 1px solid #ffffff19; padding-top: 9px; margin-top: auto; }
+.nav-source { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 12px; color: var(--nav-muted); }
+.source-dot { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #64d9b9; }
+
+main { margin-left: var(--sidebar-width); padding: 24px clamp(18px, 3vw, 42px) 52px; max-width: 1760px; }
+.sheet-connection {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 16px clamp(18px, 3vw, 42px) 0 calc(var(--sidebar-width) + clamp(18px, 3vw, 42px));
+  max-width: 1676px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+}
+.sheet-connection + main { padding-top: 14px; }
+.sheet-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; min-width: 0; }
+.sheet-label strong { font-size: 13px; white-space: nowrap; }
+.sheet-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px;
+  color: #405a6b; background: #edf2f6; font-size: 12px; font-weight: 700;
+}
+.sheet-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.sheet-connection[data-state="connected"] .sheet-badge { color: #086657; background: #e3f5ef; }
+.sheet-connection[data-state="setup_required"] .sheet-badge { color: #865113; background: #fff3dc; }
+.sheet-connection[data-state="unavailable"] .sheet-badge,
+.sheet-connection[data-state="unverified"] .sheet-badge { color: #a7293c; background: #fcecf0; }
+.sheet-connection[data-state="checking"] .sheet-badge::before { border: 1.5px solid #a9bdcc; border-top-color: currentColor; background: transparent; animation: spin .8s linear infinite; }
+.sheet-detail { font-size: 12px; color: var(--muted); }
+#checkSheets { flex: none; }
+body.local-only-message main { max-width: 980px; margin: 0 auto; padding-top: clamp(24px, 8vh, 80px); }
+.hero {
+  isolation: isolate; position: relative; display: flex; align-items: center; overflow: hidden;
+  min-height: 208px; padding: clamp(23px, 3.4vw, 44px); border-radius: 20px;
+  color: #f4fffc; background: linear-gradient(110deg, #132c40 18%, #104d52 70%, #0a6c5d);
+}
+.hero-body { position: relative; z-index: 1; max-width: 100%; }
+.hero h1 { font-weight: 800; font-size: clamp(29px, 3vw, 43px); line-height: 1.18; }
+.hero p { margin-top: 8px; color: #d3eae7; font-size: 15px; }
+.hero-art { position: absolute; z-index: -1; top: 50%; right: 5%; width: min(43%, 360px); aspect-ratio: 1; transform: translateY(-50%); }
+.hero-art::before {
+  content: ''; position: absolute; inset: 7%; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 24px, #a7f3d854 25px 26px);
+  mask-image: linear-gradient(120deg, transparent 6%, black 50%);
+}
+.hero-art::after {
+  content: ''; position: absolute; inset: 18% 0; border-radius: 50%; transform: rotate(-27deg);
+  border: 1px solid #a7f3d879; box-shadow: inset 0 0 45px #58ecc018, 0 0 65px #58ecc022;
+}
+.orbit-dot { position: absolute; top: 29%; right: 13%; width: 10px; aspect-ratio: 1; border-radius: 50%; background: #b7fadd; box-shadow: 0 0 0 7px #c2ffe929, 0 0 30px #a7f3d8; }
+.hero .year-control { margin-top: 20px; color: #e5f7f3; }
+.hero .year-control select { background-color: #204e56; color: #fff; border-color: #699396; }
+.hero .year-control option { background: white; color: var(--ink); }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 19px; }
+.page-heading h1 { font-size: clamp(27px, 3vw, 37px); line-height: 1.2; margin-top: 4px; }
+.page-heading p { color: var(--muted); font-size: 13px; font-weight: 700; }
+
+.grid { display: grid; gap: 15px; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 16px 0; }
+.card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.stat { position: relative; padding: 16px; }
+.stat-top { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.stat-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+.stat-icon, .app-icon {
+  display: grid; flex: none; place-items: center; border-radius: 11px; width: 36px; height: 36px;
+  color: var(--tone, #08776b); background: var(--tint, #e3f5ef); font: 700 20px/1 sans-serif;
+}
+.metric { margin-top: 4px; color: var(--ink); font-size: clamp(25px, 3vw, 34px); line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.t-teal { --tone: #08776b; --tint: #e4f5ef; }
+.t-blue { --tone: #285b9e; --tint: #eaf2ff; }
+.t-amber { --tone: #915d10; --tint: #fff2d8; }
+.t-rose { --tone: #a83151; --tint: #fcecf0; }
+.t-violet { --tone: #654ca6; --tint: #f0ebff; }
+
+.dashboard-panels { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(248px, 1fr); gap: 15px; }
+.panel { padding: 19px; }
+.panel h2 { margin-bottom: 15px; }
+.bar-row { display: grid; grid-template-columns: minmax(130px, 42%) minmax(12px, 1fr) minmax(28px, auto); gap: 9px; align-items: center; padding: 3px 0; font-size: 13px; }
+.bar-track { height: 7px; border-radius: 8px; background: #eaf0f3; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: inherit; background: #269887; }
+.bar-count { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.progress-panel { display: flex; flex-direction: column; }
+.donut {
+  display: grid; place-items: center; width: min(152px, 100%); aspect-ratio: 1; align-self: center; margin: 3px auto 16px;
+  border-radius: 50%; background: conic-gradient(#218d7e var(--progress, 0%), #e8eff2 0);
+}
+.donut-center { display: grid; place-content: center; text-align: center; width: 76%; aspect-ratio: 1; border-radius: 50%; background: var(--surface); }
+.donut-number { font-size: 28px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.donut-center .muted { margin-top: 2px; font-size: 12px; }
+.legend { width: 100%; margin: auto 0 0; display: grid; gap: 7px; }
+.legend div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend div::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #218d7e; }
+.legend div + div::before { background: #9badb7; }
+.legend dt { color: var(--muted); }
+.legend dd { margin: 0 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 26px 0 12px; }
+.section-head h2 { font-size: 21px; }
+.actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.apps { grid-template-columns: repeat(auto-fill, minmax(min(100%, 194px), 1fr)); }
+button.app {
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) 12px; gap: 9px; align-items: center;
+  min-height: 77px; padding: 12px; text-align: left; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow);
+}
+button.app:hover { background: #f8fcfb; border-color: #8dbdb3; box-shadow: 0 4px 12px #213f4316; }
+button.app::after { content: '›'; justify-self: end; color: var(--brand); font-size: 19px; }
+.app b, .app .muted { display: block; overflow-wrap: anywhere; }
+.app b { font-size: 14px; line-height: 1.35; }
+.app .muted { margin-top: 3px; font-size: 12px; font-weight: 500; }
+
+input, select, textarea {
+  min-width: 0; min-height: 42px; padding: 8px 11px; color: var(--ink);
+  background: var(--surface); border: 1px solid #ccd9e0; border-radius: 9px;
+}
+select { padding-right: 27px; }
+input:disabled, select:disabled, textarea:disabled { background: #f1f5f7; color: var(--ink); }
+label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 14px; font-weight: 700; }
+.year-control { display: inline-flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.search-field { position: relative; min-width: 0; display: inline-flex; }
+.search-field::before {
+  content: ''; pointer-events: none; position: absolute; left: 13px; top: 14px; width: 10px; height: 10px;
+  border: 1.5px solid #627888; border-radius: 50%;
+}
+.search-field::after {
+  content: ''; pointer-events: none; position: absolute; width: 6px; height: 1.5px; top: 26px; left: 23px;
+  border-radius: 2px; background: #627888; transform: rotate(45deg);
+}
+.search-field input { flex: 1; width: 100%; padding-left: 35px; }
+
+.table-card { overflow: hidden; }
+.table-toolbar { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px; gap: 10px; flex-wrap: wrap; }
+.scroll { overflow: auto; max-height: 64vh; overscroll-behavior-x: contain; }
+table { width: 100%; border-spacing: 0; table-layout: auto; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eaf0f3; vertical-align: middle; }
+th {
+  position: sticky; top: 0; z-index: 1; background: #eef4f6; color: #405a6b; font-size: 12px;
+  white-space: nowrap; font-weight: 800;
+}
+td { max-width: 32ch; overflow-wrap: anywhere; }
+tbody tr:hover td { background: #f4faf9; }
+.cell-title { font-weight: 700; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cell-date, td.actions { white-space: nowrap; }
+td.actions button + button { margin-left: 5px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px;
+  background: #eef2f7; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.s0 { background: #fff3dc; color: #865113; }
+.pill.s1 { background: #eaf2ff; color: #285b9e; }
+.pill.s2 { background: #e3f5ef; color: #086657; }
+.pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; padding: 11px 14px; border-top: 1px solid var(--line); }
+
+.empty, .loading, .load-error { padding: 24px; }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--ink); }
+.empty p { margin-top: 3px; }
+.empty-mark { margin: 0 auto 10px; }
+.loading { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: var(--muted); }
+.loading::before { content: ''; flex: 0 0 16px; height: 16px; border: 2px solid #cadfdb; border-top-color: var(--brand); border-radius: 50%; animation: spin .8s linear infinite; }
+.load-error { margin-top: 14px; }
+.load-error button { margin-top: 12px; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+dialog { width: min(700px, 94vw); max-height: 90dvh; padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); box-shadow: 0 20px 72px #0f24365c; overflow: hidden; }
+dialog::backdrop { background: #11263885; backdrop-filter: blur(3px); }
+#form { display: flex; flex-direction: column; max-height: 90dvh; }
+.dlg-head, .dlg-foot { display: flex; gap: 10px; align-items: center; padding: 15px 21px; background: #f8fafb; }
+.dlg-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+.dlg-head p { margin-bottom: 3px; font-size: 12px; color: var(--muted); }
+.dlg-foot { justify-content: flex-end; border-top: 1px solid var(--line); }
+button.icon-btn { flex: 0 0 36px; min-height: 36px; padding: 0; color: var(--ink); background: transparent; font-size: 18px; }
+button.icon-btn:hover { background: #e9f1f3; }
+.fields { overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 15px; padding: 18px 21px; }
+.wide { grid-column: 1 / -1; }
+.field-heading { font-size: 13px; color: var(--brand-dark); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.req { color: #a7293c; }
+textarea { min-height: 80px; resize: vertical; }
+#formError { margin: 0 21px 12px; padding: 9px 11px; border-radius: 8px; background: #fcecf0; color: #91243b; }
+#formError:empty, #toast:empty { display: none; }
+#toast { position: fixed; z-index: 15; inset: auto 18px 18px auto; padding: 12px 16px; max-width: min(420px, calc(100vw - 36px)); border-radius: 10px; border-left: 4px solid #65d9b9; background: var(--nav); color: white; box-shadow: 0 5px 24px #11263839; }
+
+@media (max-width: 1000px) {
+  :root { --sidebar-width: 215px; }
+  .brand { padding-inline: 12px; gap: 9px; }
+  .brand small { font-size: 11px; }
+  .stat { padding: 12px; }
+  .stat-icon { width: 30px; height: 30px; }
+}
+@media (max-width: 850px) {
+  :root { --header-height: 64px; --sidebar-width: min(272px, 84vw); }
+  #appHeader { display: flex; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .brand { color: var(--ink); background: transparent; border: 0; padding-left: 12px; }
+  .brand small { color: var(--muted); }
+  .topbar { border: 0; flex: 1; padding-inline: 8px 13px; }
+  #menu { display: inline-grid; place-items: center; margin-left: 12px; align-self: center; min-height: 38px; padding: 0; width: 38px; color: var(--ink); background: #eaf2f4; font-size: 18px; }
+  #location { display: none; }
+  #identity { max-width: 100%; }
+  #nav { transform: translateX(-100%); visibility: hidden; transition: transform .18s, visibility .18s; }
+  #nav.open { transform: none; visibility: visible; }
+  .nav-open #scrim { display: block; position: fixed; z-index: 8; inset: var(--header-height) 0 0; background: #11263866; }
+  main { margin-left: 0; padding-inline: 16px; }
+  .sheet-connection { margin-inline: 16px; }
+}
+@media screen and (max-width: 620px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  .dashboard-panels { grid-template-columns: 1fr; gap: 12px; }
+  .hero { min-height: 171px; }
+  .hero-art { right: -14%; width: 70%; opacity: .64; }
+  .hero .year-control { margin-top: 14px; }
+  .section-head { gap: 8px; margin-top: 20px; }
+  .section-head .actions-row { width: 100%; }
+  .section-head .search-field { flex: 1 1 160px; }
+  .section-head select { flex: 1 1 125px; }
+  .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  button.app { grid-template-columns: 26px minmax(0, 1fr); gap: 7px; padding: 8px; min-height: 64px; }
+  button.app::after { display: none; }
+  .app-icon { height: 26px; width: 26px; border-radius: 7px; font-size: 16px; }
+  .brand small { display: none; }
+  .sheet-detail { flex-basis: 100%; }
+  .identity-label b { max-width: 120px; }
+  .identity-avatar { flex-basis: 30px; height: 30px; }
+  .page-heading { align-items: flex-start; flex-direction: column; gap: 11px; margin-bottom: 12px; }
+  .table-toolbar { flex-direction: column; }
+  .table-toolbar .search-field { flex: 1 1 130px; }
+  .table-toolbar .actions-row { width: 100%; }
+  .table-toolbar .year-control { flex: 1 1 100%; }
+  .table-toolbar .year-control select { flex: 1; }
+  .scroll { max-height: none; overflow: visible; }
+  table, tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody { display: grid; gap: 9px; padding: 0 10px 10px; }
+  tbody tr { display: grid; gap: 0 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  td, td.num { text-align: left; display: block; max-width: none; padding: 5px 10px; border: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+  td.cell-title { grid-column: 1 / -1; background: #eef5f6; padding-block: 8px; }
+  td.actions { grid-column: 1 / -1; padding-block: 8px; border-top: 1px solid var(--line); }
+  .fields { grid-template-columns: 1fr; }
+}
+@media (max-width: 350px) {
+  .identity-label b { max-width: 87px; }
+  .brand-mark { display: none; }
+  .apps { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  #appHeader, #nav, #sheetConnection, .table-toolbar, .pager, button, #scrim { display: none !important; }
+  main { margin: 0; padding: 0; }
+  .scroll { max-height: none; overflow: visible; }
+  .card { box-shadow: none; }
+  .hero, .pill { print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<header id="appHeader">
+  <button id="menu" type="button" aria-label="เปิดเมนู" aria-controls="nav" aria-expanded="false">☰</button>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><strong>SSHO Platform</strong><small>สำนักงานสาธารณสุขอำเภอศรีราชา</small></div></div>
+  <div class="topbar"><span id="location"></span><div id="identity">Local Desktop</div></div>
+</header>
+<div id="scrim" aria-hidden="true"></div>
+<nav id="nav" aria-label="เมนูหลัก"></nav>
+<section id="sheetConnection" class="sheet-connection" aria-label="การเชื่อมต่อ Google Sheets" data-state="checking" hidden>
+  <div class="sheet-label">
+    <strong>Google Sheets</strong>
+    <span id="sheetStatus" class="sheet-badge" role="status">กำลังตรวจสอบ</span>
+    <span id="sheetDetail" class="sheet-detail"></span>
+  </div>
+  <button id="checkSheets" class="secondary sm" type="button">ตรวจสอบอีกครั้ง</button>
+</section>
+<main id="main"><div class="card loading" role="status">กำลังเปิดข้อมูลในเครื่อง...</div></main>
+<div id="toast" role="status"></div>
+<dialog id="editor" aria-labelledby="formTitle">
+  <form id="form">
+    <div class="dlg-head"><div><p id="formModule"></p><h2 id="formTitle"></h2></div><button type="button" class="icon-btn" id="close" aria-label="ปิดหน้าต่าง">×</button></div>
+    <div class="fields" id="fields"></div>
+    <p id="formError" role="alert"></p>
+    <div class="dlg-foot">
+      <button type="button" class="secondary" id="cancel">ยกเลิก</button>
+      <button type="submit" id="save">บันทึกข้อมูล</button>
+    </div>
+  </form>
+</dialog>
+<script>
+'use strict';
+// The deployed Apps Script endpoint reports whether it can read the configured Google Sheet.
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbykxEa7n6PSlwZ28e69xvu91GG-96Ir2jak1F3kfIO1UIyz9kk0OvlYkUFLP86obOoF3A/exec';
+const MODULES = [
+['ระบาดวิทยา','สถานการณ์โรค','disease:โรค,area:พื้นที่,cases#จำนวนผู้ป่วย,deaths#จำนวนเสียชีวิต'],['ระบาดวิทยา','แจ้งเตือนการระบาด','disease:โรค,area:พื้นที่,cases#จำนวนผู้ป่วย,threshold#เกณฑ์แจ้งเตือน'],['ระบาดวิทยา','แผนที่ระบาดวิทยา','disease:โรค,area:พื้นที่,cases#จำนวนผู้ป่วย,lat#ละติจูด,lng#ลองจิจูด'],['ระบาดวิทยา','สอบสวนโรค','event:รหัสเหตุการณ์,area:พื้นที่,findings:ผลสอบสวนแบบไม่ระบุตัวบุคคล,measures:มาตรการ'],['ระบาดวิทยา','รายงานระบาดวิทยา','period:ช่วงรายงาน,disease:โรค,summary:สรุปสถานการณ์'],
+['ควบคุมโรค','ควบคุมไข้เลือดออก','area:พื้นที่,households#จำนวนบ้าน,measures:มาตรการ'],['ควบคุมโรค','สำรวจลูกน้ำยุงลาย','area:พื้นที่,houses#บ้านที่สำรวจ,positive_houses#บ้านที่พบลูกน้ำ,containers#ภาชนะที่สำรวจ,positive_containers#ภาชนะที่พบลูกน้ำ'],['ควบคุมโรค','เฝ้าระวังโรคในโรงเรียน','school:โรงเรียน,disease:โรค,cases#จำนวนผู้ป่วย'],['ควบคุมโรค','ติดตามวัคซีน','vaccine:วัคซีน,target#เป้าหมาย,received#ได้รับวัคซีน'],['ควบคุมโรค','SRRT & EOC','event:เหตุการณ์,team:ทีม,measures:มาตรการ'],
+['งาน อสม.','ทะเบียน อสม.','vhv_code:รหัส อสม.,area:พื้นที่,unit:หน่วยงาน'],['งาน อสม.','ประเมินผลงาน','vhv_code:รหัส อสม.,activity:กิจกรรม,score#คะแนน'],['งาน อสม.','เยี่ยมบ้าน','area:พื้นที่,visits#จำนวนเยี่ยม,summary:ผลการเยี่ยมแบบข้อมูลรวม'],['งาน อสม.','อบรมออนไลน์','course:หลักสูตร,participants#ผู้เข้าอบรม,passed#ผู้ผ่าน'],['งาน อสม.','คัดกรองสุขภาพ','area:พื้นที่,target#เป้าหมาย,screened#คัดกรอง,risk#กลุ่มเสี่ยง'],
+['ยุทธศาสตร์','ตัวชี้วัด KPI','indicator:ตัวชี้วัด,target#เป้าหมาย,actual#ผลงาน,unit:หน่วยนับ'],['ยุทธศาสตร์','แผนยุทธศาสตร์','strategy:ยุทธศาสตร์,goal:เป้าประสงค์'],['ยุทธศาสตร์','ศูนย์ข้อมูลสุขภาพ','area:พื้นที่,population#ประชากร,facilities#หน่วยบริการ'],['ยุทธศาสตร์','SWOT Analysis','strength:จุดแข็ง,weakness:จุดอ่อน,opportunity:โอกาส,threat:อุปสรรค'],['ยุทธศาสตร์','Executive Dashboard','indicator:ประเด็นสำคัญ,value#ค่าผลงาน,summary:ข้อเสนอ'],
+['แผนงานและโครงการ','เขียนโครงการ','objective:วัตถุประสงค์,budget#งบประมาณ,output:ผลผลิต'],['แผนงานและโครงการ','ขออนุมัติโครงการ','project_id:รหัสโครงการ,budget#งบประมาณ,reference:เลขที่เอกสาร'],['แผนงานและโครงการ','ติดตามโครงการ','project_id:รหัสโครงการ,progress#ร้อยละความก้าวหน้า,issue:ปัญหา'],['แผนงานและโครงการ','ประเมินโครงการ','project_id:รหัสโครงการ,participants#ผู้เข้าร่วม,score#คะแนนประเมิน,outcome:ผลลัพธ์'],['แผนงานและโครงการ','แผนปฏิบัติการ','strategy_id:รหัสยุทธศาสตร์,activity:กิจกรรม,budget#งบประมาณ'],
+['พัสดุและครุภัณฑ์','ทะเบียนครุภัณฑ์','asset_code:รหัสครุภัณฑ์,category:ประเภท,location:สถานที่,price#ราคาจัดซื้อ,serial:เลขเครื่อง'],['พัสดุและครุภัณฑ์','คลังวัสดุ','stock_code:รหัสวัสดุ,quantity#ยอดคงเหลือ,unit:หน่วยนับ,reorder#จุดสั่งซื้อ'],['พัสดุและครุภัณฑ์','จัดซื้อจัดจ้าง','reference:เลขที่เอกสาร,method:วิธีจัดซื้อ,amount#วงเงิน'],['พัสดุและครุภัณฑ์','แจ้งซ่อม','asset_id:รหัสรายการครุภัณฑ์,problem:อาการเสีย,cost#ค่าซ่อม'],['พัสดุและครุภัณฑ์','ตรวจนับครุภัณฑ์','asset_id:รหัสรายการครุภัณฑ์,location:สถานที่ตรวจ,result:ผลตรวจ'],
+['คุ้มครองผู้บริโภค','ตรวจคลินิก','facility:สถานประกอบการ,license:เลขใบอนุญาต,result:ผลตรวจ,findings:ข้อบกพร่อง'],['คุ้มครองผู้บริโภค','ตรวจร้านยา','facility:สถานประกอบการ,license:เลขใบอนุญาต,result:ผลตรวจ'],['คุ้มครองผู้บริโภค','ตรวจร้านค้า','facility:ร้านค้า,product:ผลิตภัณฑ์,result:ผลตรวจ'],['คุ้มครองผู้บริโภค','เรื่องร้องเรียน','reference:รหัสเรื่อง,category:ประเภท,action:การดำเนินงาน'],['คุ้มครองผู้บริโภค','แผนที่สถานประกอบการ','facility:สถานประกอบการ,area:พื้นที่,lat#ละติจูด,lng#ลองจิจูด'],
+['อนามัยสิ่งแวดล้อม','ตรวจตลาด','market:ตลาด,area:พื้นที่,result:ผลตรวจ,findings:ข้อบกพร่อง'],['อนามัยสิ่งแวดล้อม','ตรวจร้านอาหาร','facility:ร้านอาหาร,result:ผลตรวจ,findings:ข้อบกพร่อง'],['อนามัยสิ่งแวดล้อม','คุณภาพน้ำ','source:แหล่งน้ำ,parameter:พารามิเตอร์,value#ค่าตรวจ,unit:หน่วย,result:ผลตรวจ'],['อนามัยสิ่งแวดล้อม','ความเสี่ยงสิ่งแวดล้อม','area:พื้นที่,risk_type:ประเภทความเสี่ยง,lat#ละติจูด,lng#ลองจิจูด'],['อนามัยสิ่งแวดล้อม','สุขภาพแรงงาน','facility:สถานประกอบการ,workers#จำนวนแรงงาน,risk:ปัจจัยเสี่ยง'],
+['การเงิน','งบประมาณ','fund:แหล่งเงิน,allocated#จัดสรร,committed#ผูกพัน,spent#เบิกจ่าย'],['การเงิน','เอกสารเบิกจ่าย','reference:เลขเอกสาร,project_id:รหัสโครงการ,amount#จำนวนเงิน'],['การเงิน','เดินทางราชการ','destination:สถานที่,allowance#เบี้ยเลี้ยง,lodging#ที่พัก,transport#พาหนะ'],['การเงิน','เงินยืมราชการ','reference:เลขสัญญา,amount#ยอดยืม,returned#ยอดส่งใช้'],['การเงิน','วิเคราะห์การเงิน','fund:แหล่งเงิน,amount#ยอดเงิน,summary:ข้อวิเคราะห์'],
+['บริหารทั่วไปและ AI','สารบรรณ','reference:เลขหนังสือ,sender:หน่วยงานต้นเรื่อง,action:ข้อสั่งการ'],['บริหารทั่วไปและ AI','สรุปการประชุม','concept:Concept,conclusion:Conclusion,command:Command'],['บริหารทั่วไปและ AI','รถราชการ','vehicle:ทะเบียนรถ,destination:ปลายทาง,distance#ระยะทาง,cost#ค่าใช้จ่าย'],['บริหารทั่วไปและ AI','AI Report','source:แหล่งข้อมูล,summary:บทสรุปที่ตรวจทานแล้ว'],['บริหารทั่วไปและ AI','AI Research','design:รูปแบบวิจัย,objective:วัตถุประสงค์,summary:สรุป']
+];
+function schema_(i){return MODULES[i][2].split(',').map(s=>{const p=s.split(/[:#]/);return {key:p[0],label:p[1],type:s.includes('#')?'number':'text'};});}
+function name_(i){return 'M'+String(i+1).padStart(2,'0');}
+function safe_(v){const s=String(v==null?'':v).trim();if(s.length>4000)throw Error('ข้อความยาวเกิน 4000 ตัวอักษร');return /^[=+@\-\t\r]/.test(s)?"'"+s:s;}
+function date_(v,required){v=String(v||'');if(!v&&!required)return '';if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||isNaN(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)throw Error('วันที่ไม่ถูกต้อง');return v;}
+
+const LOCAL_KEY = 'SSHO_LOCAL_V1';
+
+function readLocal() {
+  const raw = localStorage.getItem(LOCAL_KEY);
+  return raw ? JSON.parse(raw) : {format: LOCAL_KEY, data: {}, audit: []};
+}
+
+function writeLocal(db) {
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+}
+
+function localRows(db, i, year) {
+  return (db.data[name_(i)] || []).filter(row => !row.is_deleted &&
+    (!year || String(row.fiscal_year) === String(year)));
+}
+
+function localCall(method, ...args) {
+  const db = readLocal();
+  if (method === 'bootstrap') {
+    writeLocal(db);
+    return {
+      user: {email: 'Local Desktop', role: 'admin'},
+      modules: MODULES.map(([group, title], i) => ({i, group, title, fields: schema_(i)}))
+    };
+  }
+  if (method === 'dashboard') {
+    const date = today();
+    return MODULES.map(([group, title], i) => {
+      const rows = localRows(db, i, args[0]);
+      return {
+        i, group, title, count: rows.length,
+        done: rows.filter(row => row.status === 'เสร็จสิ้น').length,
+        overdue: rows.filter(row => row.due_date && row.due_date < date && row.status !== 'เสร็จสิ้น').length
+      };
+    });
+  }
+
+  const [i, arg, versionOrPage, year] = args;
+  if (!Number.isInteger(i) || i < 0 || i >= MODULES.length) throw Error('โมดูลไม่ถูกต้อง');
+  if (method === 'listRecords') {
+    const all = localRows(db, i, year);
+    const search = String(arg || '').trim().toLowerCase().slice(0, 200);
+    const filtered = all.filter(row => !search || Object.values(row).some(value =>
+      String(value).toLowerCase().includes(search))).reverse();
+    const total = filtered.length;
+    const lastPage = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(lastPage, Math.max(1, Math.floor(Number(versionOrPage) || 1)));
+    const counts = Object.fromEntries(statuses.map(status => [status, 0]));
+    all.forEach(row => {
+      if (statuses.includes(row.status)) counts[row.status]++;
+    });
+    return {rows: filtered.slice((page - 1) * pageSize, page * pageSize), total, page, counts, allCount: all.length};
+  }
+  const key = name_(i);
+  const rows = db.data[key] || (db.data[key] = []);
+  if (method === 'saveRecord') {
+    const data = saveLocal(rows, i, arg);
+    db.audit.push({timestamp: data.updated_at, action: arg.id ? 'UPDATE' : 'CREATE', module: key, id: data.id});
+    writeLocal(db);
+    return {id: data.id};
+  }
+  if (method === 'deleteRecord') {
+    const row = rows.find(record => record.id === arg && !record.is_deleted);
+    if (!row || Number(row.version) !== Number(versionOrPage)) throw Error('รายการเปลี่ยนแปลง กรุณาโหลดใหม่');
+    row.is_deleted = true;
+    row.version++;
+    row.updated_at = new Date().toISOString();
+    row.updated_by = 'local';
+    db.audit.push({timestamp: row.updated_at, action: 'DELETE', module: key, id: row.id});
+    writeLocal(db);
+    return true;
+  }
+  throw Error('ไม่รู้จักคำสั่ง');
+}
+
+function saveLocal(rows, i, input) {
+  const existing = input.id ? rows.find(row => row.id === input.id && !row.is_deleted) : null;
+  if (input.id && (!existing || Number(existing.version) !== Number(input.version))) {
+    throw Error('ข้อมูลเปลี่ยนแปลง กรุณาโหลดใหม่');
+  }
+  const data = {};
+  for (const key of ['title', 'owner', 'status', 'notes']) data[key] = safe_(input[key]);
+  if (!data.title) throw Error('กรุณากรอกชื่อรายการ');
+  if (!statuses.includes(data.status)) throw Error('สถานะไม่ถูกต้อง');
+  data.record_date = date_(input.record_date, true);
+  data.due_date = date_(input.due_date, false);
+  const [year, month] = data.record_date.split('-').map(Number);
+  data.fiscal_year = year + 543 + (month >= 10 ? 1 : 0);
+  for (const field of schema_(i)) {
+    const value = input[field.key];
+    if (field.type === 'text' || value === '' || value == null) {
+      data[field.key] = safe_(value);
+      continue;
+    }
+    const number = Number(value);
+    const min = field.key === 'lat' ? -90 : field.key === 'lng' ? -180 : 0;
+    if (!Number.isFinite(number) || number < min || (min < 0 && number > -min)) {
+      throw Error(field.label + ' ไม่ถูกต้อง');
+    }
+    data[field.key] = number;
+  }
+  const now = new Date().toISOString();
+  Object.assign(data, {
+    id: existing?.id ?? (crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      value => value.toString(16).padStart(2, '0')).join('')),
+    created_at: existing?.created_at ?? now,
+    created_by: existing?.created_by ?? 'local',
+    updated_at: now,
+    updated_by: 'local',
+    version: existing ? Number(existing.version) + 1 : 1,
+    is_deleted: false
+  });
+  if (existing) rows[rows.indexOf(existing)] = data;
+  else rows.push(data);
+  return data;
+}
+
+
+function backupLocal(){try{const url=URL.createObjectURL(new Blob([JSON.stringify(readLocal(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='SSHO-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('ส่งออกไฟล์สำรองแล้ว');}catch(e){error(e);}}
+function restoreLocal(){const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{if(!input.files[0])return;const db=JSON.parse(await input.files[0].text());if(db.format!=='SSHO_LOCAL_V1'||!db.data||Array.isArray(db.data)||!Array.isArray(db.audit))throw Error('ไฟล์สำรองไม่ถูกต้อง');for(const [k,rows] of Object.entries(db.data)){const i=Number(k.slice(1))-1;if(!Number.isInteger(i)||i<0||i>=50||k!==name_(i)||!Array.isArray(rows))throw Error('โครงสร้างโมดูลไม่ถูกต้อง');const ids=new Set();for(const r of rows){if(!r||typeof r.id!=='string'||ids.has(r.id)||typeof r.title!=='string'||!Number.isInteger(r.version)||typeof r.is_deleted!=='boolean'||!statuses.includes(r.status))throw Error('ข้อมูลรายการไม่ถูกต้อง');date_(r.record_date,true);ids.add(r.id);}}if(!confirm('นำเข้าข้อมูลจะเขียนทับฐานข้อมูลปัจจุบันทั้งหมด ควรสำรองก่อน ดำเนินการหรือไม่?'))return;writeLocal(db);toast('กู้คืนข้อมูลแล้ว');home();}catch(e){error(e);}};input.click();}
+
+const $ = id => document.getElementById(id);
+const statuses = ['รอดำเนินการ', 'กำลังดำเนินการ', 'เสร็จสิ้น'];
+const labels = {
+  title: 'ชื่อรายการ', record_date: 'วันที่บันทึกรายการ', fiscal_year: 'ปีงบประมาณ',
+  owner: 'ผู้รับผิดชอบ', status: 'สถานะ', due_date: 'กำหนดเสร็จ', notes: 'หมายเหตุ'
+};
+const dateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+const pageSize = 25;
+const groupThemes = {
+  'ระบาดวิทยา': ['∿', 'teal'], 'ควบคุมโรค': ['✚', 'blue'], 'งาน อสม.': ['✣', 'violet'],
+  'ยุทธศาสตร์': ['◎', 'teal'], 'แผนงานและโครงการ': ['▤', 'blue'], 'พัสดุและครุภัณฑ์': ['□', 'amber'],
+  'คุ้มครองผู้บริโภค': ['✓', 'rose'], 'อนามัยสิ่งแวดล้อม': ['◇', 'teal'], 'การเงิน': ['฿', 'amber'],
+  'บริหารทั่วไปและ AI': ['⌘', 'violet']
+};
+const numberFormat = new Intl.NumberFormat('th-TH');
+let user, modules = [], current = null, year = '', page = 1, query = '';
+let records = [], editing = null, sheetCheck = null;
+
+function el(tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  return element;
+}
+
+function btn(text, action, cls) {
+  const button = el('button', text, cls);
+  button.type = 'button';
+  button.onclick = action;
+  return button;
+}
+
+function glyph(symbol, cls) {
+  const icon = el('span', symbol, cls);
+  icon.setAttribute('aria-hidden', 'true');
+  return icon;
+}
+
+function navButton(title, action, symbol) {
+  const button = btn('', action);
+  button.append(glyph(symbol, 'nav-icon'), el('span', title));
+  return button;
+}
+
+function toast(message) {
+  $('toast').textContent = message;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $('toast').textContent = '', 6000);
+}
+
+function error(exception) {
+  toast(exception?.message || String(exception));
+}
+
+function today() {
+  const parts = Object.fromEntries(dateFormat.formatToParts(new Date()).map(part => [part.type, part.value]));
+  return [parts.year, parts.month, parts.day].join('-');
+}
+
+function fiscal() {
+  const [year, month] = today().split('-').map(Number);
+  return year + 543 + (month >= 10 ? 1 : 0);
+}
+
+function groups() {
+  return [...new Set(modules.map(module => module.group))];
+}
+
+function buildNav() {
+  const nav = $('nav');
+  const content = el('div', undefined, 'nav-content');
+  const overview = navButton('ภาพรวมผู้บริหาร', home, '▦');
+  overview.dataset.screen = 'home';
+  content.append(overview, el('p', 'กลุ่มภารกิจ', 'nav-section-label'));
+  for (const group of groups()) {
+    const section = el('details');
+    const summary = el('summary');
+    summary.append(glyph(groupThemes[group]?.[0] ?? '□', 'nav-icon'), el('span', group));
+    section.append(summary);
+    modules.filter(module => module.group === group).forEach(module => {
+      const button = btn(module.title, () => openModule(module), 'nav-module');
+      button.dataset.screen = String(module.i);
+      section.append(button);
+    });
+    content.append(section);
+  }
+  const footer = el('div', undefined, 'nav-footer');
+  footer.append(navButton('สำรองข้อมูล JSON', backupLocal, '↓'), navButton('นำเข้าไฟล์สำรอง', restoreLocal, '↑'));
+  const source = el('p', undefined, 'nav-source');
+  source.append(glyph('', 'source-dot'), document.createTextNode('จัดเก็บข้อมูลในเครื่อง'));
+  footer.append(source);
+  nav.replaceChildren(content, footer);
+}
+
+function setLocation(text, screen) {
+  $('location').textContent = text;
+  $('nav').querySelectorAll('[data-screen]').forEach(button => {
+    if (button.dataset.screen === screen) {
+      button.setAttribute('aria-current', 'page');
+      const details = button.closest('details');
+      if (details) details.open = true;
+    } else button.removeAttribute('aria-current');
+  });
+}
+
+function hero(title, description, control) {
+  const section = el('section', undefined, 'hero');
+  const body = el('div', undefined, 'hero-body');
+  body.append(el('h1', title), el('p', description));
+  if (control) body.append(control);
+  const art = glyph('', 'hero-art');
+  art.append(glyph('', 'orbit-dot'));
+  section.append(body, art);
+  return section;
+}
+
+function metric(title, value, symbol, color) {
+  const card = el('div', undefined, 'card stat t-' + color);
+  const top = el('div', undefined, 'stat-top');
+  top.append(el('span', title, 'stat-label'), glyph(symbol, 'stat-icon'));
+  card.append(top, el('div', numberFormat.format(value), 'metric'));
+  return card;
+}
+
+function yearSelect(refresh) {
+  const select = el('select');
+  select.setAttribute('aria-label', 'ปีงบประมาณ');
+  const currentYear = fiscal();
+  for (const value of ['', ...Array.from({length: 12}, (_, index) => String(currentYear + 2 - index))]) {
+    const option = el('option', value || 'ทุกปีงบประมาณ');
+    option.value = value;
+    select.append(option);
+  }
+  select.value = year;
+  select.onchange = () => {
+    year = select.value;
+    refresh();
+  };
+  const label = el('label', 'ปีงบประมาณ', 'year-control');
+  label.append(select);
+  return label;
+}
+
+function setNav(open) {
+  $('nav').classList.toggle('open', open);
+  document.body.classList.toggle('nav-open', open);
+  $('menu').setAttribute('aria-expanded', String(open));
+}
+
+function closeNav() {
+  setNav(false);
+}
+
+function loadError(container, exception, retry) {
+  const card = el('div', undefined, 'card load-error');
+  card.setAttribute('role', 'alert');
+  card.append(el('p', exception?.message || String(exception)), btn('ลองอีกครั้ง', retry, 'secondary'));
+  container.append(card);
+}
+
+function loading(text) {
+  const label = el('div', text, 'card loading');
+  label.setAttribute('role', 'status');
+  return label;
+}
+
+function emptyState(title, detail) {
+  const box = el('div', undefined, 'empty');
+  box.append(glyph('▤', 'app-icon empty-mark'), el('strong', title));
+  if (detail) box.append(el('p', detail));
+  return box;
+}
+
+function home() {
+  current = null;
+  closeNav();
+  const title = 'ภาพรวมผู้บริหาร';
+  setLocation(title, 'home');
+  const main = $('main');
+  const heading = hero(title, 'ข้อมูลในเบราว์เซอร์เครื่องนี้', yearSelect(home));
+  main.replaceChildren(heading);
+  try {
+    const data = localCall('dashboard', year);
+    const total = data.reduce((sum, module) => sum + module.count, 0);
+    const done = data.reduce((sum, module) => sum + module.done, 0);
+    const overdue = data.reduce((sum, module) => sum + module.overdue, 0);
+    const grid = el('div', undefined, 'grid metrics');
+    grid.append(
+      metric('ระบบที่เข้าถึงได้', modules.length, '▦', 'blue'),
+      metric('รายการทั้งหมด', total, '≡', 'violet'),
+      metric('เสร็จสิ้น', done, '✓', 'teal'),
+      metric('เกินกำหนด', overdue, '◷', 'amber')
+    );
+    main.append(grid);
+    if (!modules.length) {
+      main.append(emptyState('บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าถึงโมดูล'));
+      return;
+    }
+    const panels = el('div', undefined, 'dashboard-panels');
+    panels.append(groupChart(data), progressChart(total, done));
+    main.append(panels, appCenter());
+  } catch (exception) {
+    main.replaceChildren(heading);
+    loadError(main, exception, home);
+  }
+}
+
+function groupChart(data) {
+  const card = el('section', undefined, 'card panel');
+  card.append(el('h2', 'จำนวนรายการตามกลุ่มภารกิจ'));
+  const totals = new Map(groups().map(group => [group, 0]));
+  data.forEach(module => totals.set(module.group, (totals.get(module.group) ?? 0) + module.count));
+  const max = Math.max(1, ...totals.values());
+  for (const [group, count] of totals) {
+    const row = el('div', undefined, 'bar-row');
+    const track = glyph('', 'bar-track');
+    const fill = el('span', undefined, 'bar-fill');
+    fill.style.width = count / max * 100 + '%';
+    track.append(fill);
+    row.append(el('span', group), track, el('span', numberFormat.format(count), 'bar-count'));
+    card.append(row);
+  }
+  return card;
+}
+
+function progressChart(total, done) {
+  const card = el('section', undefined, 'card panel progress-panel');
+  const ring = el('div', undefined, 'donut');
+  const completion = total ? Math.round(done * 100 / total) : 0;
+  ring.style.setProperty('--progress', (total ? done * 100 / total : 0) + '%');
+  const center = el('div', undefined, 'donut-center');
+  center.append(el('strong', total ? completion + '%' : '—', 'donut-number'),
+    el('span', total ? 'เสร็จสิ้น' : 'ยังไม่มีรายการ', 'muted'));
+  ring.append(center);
+  const legend = el('dl', undefined, 'legend');
+  for (const [label, count] of [['เสร็จสิ้น', done], ['ยังไม่เสร็จ', total - done]]) {
+    const item = el('div');
+    item.append(el('dt', label), el('dd', numberFormat.format(count)));
+    legend.append(item);
+  }
+  card.append(el('h2', 'ความคืบหน้าภารกิจ'), ring, legend);
+  return card;
+}
+
+function searchInput(name) {
+  const field = el('div', undefined, 'search-field');
+  const input = el('input');
+  input.type = 'search';
+  input.placeholder = name;
+  input.setAttribute('aria-label', name);
+  field.append(input);
+  return {field, input};
+}
+
+function appCenter() {
+  const section = el('section');
+  const heading = el('div', undefined, 'section-head');
+  const controls = el('div', undefined, 'actions-row');
+  const {field, input} = searchInput('ค้นหาระบบงาน');
+  const groupFilter = el('select');
+  groupFilter.setAttribute('aria-label', 'กรองกลุ่มภารกิจ');
+  for (const group of ['', ...groups()]) {
+    const option = el('option', group || 'ทุกกลุ่มภารกิจ');
+    option.value = group;
+    groupFilter.append(option);
+  }
+  controls.append(field, groupFilter);
+  heading.append(el('h2', 'ระบบงาน'), controls);
+  const apps = el('div', undefined, 'grid apps');
+  function render() {
+    const query = input.value.trim().toLowerCase();
+    const results = modules.filter(module => (!groupFilter.value || module.group === groupFilter.value) &&
+      (module.title + ' ' + module.group).toLowerCase().includes(query));
+    apps.replaceChildren();
+    for (const module of results) {
+      const [icon, color] = groupThemes[module.group] ?? ['□', 'teal'];
+      const app = btn('', () => openModule(module), 'app t-' + color);
+      const text = el('span');
+      text.append(el('b', module.title), el('span', module.group, 'muted'));
+      app.append(glyph(icon, 'app-icon'), text);
+      apps.append(app);
+    }
+    if (!results.length) apps.append(emptyState('ไม่พบระบบงาน', 'ลองเปลี่ยนคำค้นหาหรือกลุ่มภารกิจ'));
+  }
+  input.oninput = groupFilter.onchange = render;
+  render();
+  section.append(heading, apps);
+  return section;
+}
+
+function openModule(module) {
+  current = module;
+  page = 1;
+  query = '';
+  setLocation(module.group, String(module.i));
+  closeNav();
+  load();
+}
+
+function load() {
+  const module = current;
+  const main = $('main');
+  const heading = el('div', undefined, 'page-heading');
+  const title = el('div');
+  title.append(el('p', module.group), el('h1', module.title));
+  heading.append(title);
+  main.replaceChildren(heading);
+  try {
+    const result = localCall('listRecords', module.i, query, page, year);
+    page = result.page;
+    records = result.rows;
+    if (user.role !== 'viewer') heading.append(btn('+ เพิ่มรายการ', () => edit(null)));
+    const grid = el('div', undefined, 'grid metrics');
+    grid.append(metric('รายการทั้งหมด', result.allCount, '≡', 'violet'));
+    const statusStyles = [['◷', 'amber'], ['∿', 'blue'], ['✓', 'teal']];
+    statuses.forEach((status, index) => grid.append(metric(status, result.counts[status] || 0, ...statusStyles[index])));
+    main.append(grid);
+    const card = el('section', undefined, 'card table-card');
+    const tools = el('div', undefined, 'table-toolbar');
+    const filters = el('form', undefined, 'actions-row');
+    const actions = el('div', undefined, 'actions-row');
+    const {field, input: search} = searchInput('ค้นหาข้อมูล');
+    search.maxLength = 200;
+    search.value = query;
+    filters.onsubmit = event => {
+      event.preventDefault();
+      query = search.value.trim();
+      page = 1;
+      load();
+    };
+    const submitSearch = el('button', 'ค้นหา', 'secondary');
+    submitSearch.type = 'submit';
+    filters.append(field, submitSearch, yearSelect(() => { page = 1; load(); }));
+    actions.append(btn('CSV หน้านี้', exportCsv, 'secondary'), btn('พิมพ์', () => window.print(), 'secondary'));
+    tools.append(filters, actions);
+    card.append(tools);
+    if (records.length) {
+      const scroll = el('div', undefined, 'scroll');
+      scroll.tabIndex = 0;
+      scroll.setAttribute('role', 'region');
+      scroll.setAttribute('aria-label', 'รายการในโมดูล ' + module.title);
+      scroll.append(recordsTable(module));
+      card.append(scroll);
+    } else {
+      card.append(emptyState('ไม่พบรายการ', query ? 'ลองเปลี่ยนคำค้นหาหรือปีงบประมาณ' : 'ยังไม่มีข้อมูลในปีงบประมาณที่เลือก'));
+    }
+    const nav = el('nav', undefined, 'pager');
+    nav.setAttribute('aria-label', 'หน้ารายการ');
+    const prev = btn('ก่อนหน้า', () => { page--; load(); }, 'secondary sm');
+    const next = btn('ถัดไป', () => { page++; load(); }, 'secondary sm');
+    const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
+    prev.disabled = page <= 1;
+    next.disabled = page >= lastPage;
+    nav.append(prev, el('span', 'หน้า ' + page + ' / ' + lastPage + ' · ' + result.total + ' รายการ', 'muted'), next);
+    card.append(nav);
+    main.append(card);
+  } catch (exception) {
+    main.replaceChildren(heading);
+    loadError(main, exception, load);
+  }
+}
+
+function recordsTable(module) {
+  const table = el('table');
+  const head = el('thead');
+  const headings = el('tr');
+  const columns = [
+    ...['title', 'record_date', 'owner', 'status'].map(key => ({key, label: labels[key]})),
+    ...module.fields
+  ];
+  for (const column of [...columns, {label: 'จัดการ'}]) {
+    const heading = el('th', column.label, column.type === 'number' ? 'num' : undefined);
+    heading.scope = 'col';
+    headings.append(heading);
+  }
+  head.append(headings);
+  const body = el('tbody');
+  for (const record of records) {
+    const row = el('tr');
+    for (const {key, label, type} of columns) {
+      const cell = el('td');
+      cell.dataset.label = label;
+      if (key === 'title') cell.className = 'cell-title';
+      if (key === 'record_date') cell.className = 'cell-date';
+      if (type === 'number') cell.className = 'num';
+      const value = record[key];
+      const text = value == null || value === '' ? '—' : String(value);
+      const style = key === 'status' ? 'pill s' + statuses.indexOf(value) : undefined;
+      cell.append(el('span', text, style));
+      row.append(cell);
+    }
+    const actions = el('td', undefined, 'actions');
+    actions.append(btn(user.role === 'viewer' ? 'ดู' : 'แก้ไข', () => edit(record), 'secondary sm'));
+    if (user.role === 'admin') {
+      const removeButton = btn('ลบ', () => remove(record, removeButton), 'danger sm');
+      actions.append(removeButton);
+    }
+    row.append(actions);
+    body.append(row);
+  }
+  table.append(head, body);
+  return table;
+}
+
+function edit(record) {
+  editing = record;
+  const form = $('fields');
+  form.replaceChildren();
+  $('formError').textContent = '';
+  const canEdit = user.role !== 'viewer';
+  $('formTitle').textContent = record ? (canEdit ? 'แก้ไขรายการ' : 'รายละเอียดรายการ') : 'เพิ่มรายการ';
+  $('formModule').textContent = current.title;
+  const fields = [
+    {key: 'title', label: labels.title, type: 'text', required: true},
+    {key: 'record_date', label: labels.record_date, type: 'date', required: true},
+    {key: 'owner', label: labels.owner, type: 'text'},
+    {key: 'status', label: labels.status, type: 'select'},
+    {key: 'due_date', label: labels.due_date, type: 'date'},
+    ...current.fields,
+    {key: 'notes', label: labels.notes, type: 'textarea'}
+  ];
+  const defaults = {record_date: today(), status: statuses[0]};
+  for (const field of fields) {
+    if (field === current.fields[0]) form.append(el('h3', 'ข้อมูลเฉพาะโมดูล', 'field-heading wide'));
+    const label = el('label');
+    const caption = el('span', field.label);
+    if (field.required && canEdit) caption.append(glyph(' *', 'req'));
+    const input = el(['select', 'textarea'].includes(field.type) ? field.type : 'input');
+    if (field.type === 'select') statuses.forEach(status => input.append(el('option', status)));
+    else if (field.type !== 'textarea') input.type = field.type;
+    if (field.type === 'number') input.step = 'any';
+    if (['text', 'textarea'].includes(field.type)) input.maxLength = 4000;
+    input.name = field.key;
+    input.required = !!field.required;
+    input.value = record?.[field.key] ?? defaults[field.key] ?? '';
+    input.disabled = !canEdit;
+    if (field.type === 'textarea' || field.key === 'title') label.className = 'wide';
+    if (field.key === 'title' && canEdit) input.autofocus = true;
+    label.append(caption, input);
+    form.append(label);
+  }
+  $('save').hidden = !canEdit;
+  $('cancel').textContent = canEdit ? 'ยกเลิก' : 'ปิด';
+  $('editor').showModal();
+}
+
+function remove(record, button) {
+  const module = current;
+  if (!confirm('ยืนยันลบรายการ ' + record.title + ' ?')) return;
+  button.disabled = true;
+  try {
+    localCall('deleteRecord', module.i, record.id, record.version);
+    toast('ลบรายการแล้ว');
+    load();
+  } catch (exception) {
+    error(exception);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function exportCsv() {
+  const keys = ['id', 'title', 'record_date', 'fiscal_year', 'owner', 'status', ...current.fields.map(field => field.key), 'notes'];
+  const quote = value => {
+    const text = String(value ?? '');
+    const escaped = typeof value === 'string' && /^[\s\uFEFF]*[=+@\-\t\r\n]/.test(text) ? "'" + text : text;
+    return '"' + escaped.replaceAll('"', '""') + '"';
+  };
+  const csv = '\ufeff' + [keys.map(quote).join(','), ...records.map(record =>
+    keys.map(key => quote(record[key])).join(','))].join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  const link = el('a');
+  link.href = url;
+  link.download = 'SSHO-' + name_(current.i) + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const save = $('save');
+  const cancel = $('cancel');
+  const close = $('close');
+  if (user?.role === 'viewer' || save.disabled) return;
+  const module = current;
+  const data = Object.fromEntries(new FormData(event.target));
+  if (editing) Object.assign(data, {id: editing.id, version: editing.version});
+  $('formError').textContent = '';
+  save.disabled = cancel.disabled = close.disabled = true;
+  try {
+    localCall('saveRecord', module.i, data);
+    $('editor').close();
+    toast('บันทึกสำเร็จ');
+    load();
+  } catch (exception) {
+    $('formError').textContent = exception?.message || String(exception);
+  } finally {
+    save.disabled = cancel.disabled = close.disabled = false;
+  }
+};
+
+$('editor').oncancel = event => {
+  if ($('save').disabled) event.preventDefault();
+};
+$('cancel').onclick = $('close').onclick = () => $('editor').close();
+$('menu').onclick = () => setNav(!$('nav').classList.contains('open'));
+$('scrim').onclick = closeNav;
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && $('nav').classList.contains('open') && !$('editor').open) {
+    closeNav();
+    $('menu').focus();
+  }
+});
+
+function showIdentity() {
+  const account = el('span', undefined, 'identity-label');
+  account.append(el('b', 'Local Desktop'), el('small', 'ข้อมูลในเครื่อง'));
+  $('identity').replaceChildren(glyph('L', 'identity-avatar'), account);
+}
+
+function start() {
+  $('main').replaceChildren(loading('กำลังเปิดข้อมูลในเครื่อง...'));
+  try {
+    const result = localCall('bootstrap');
+    user = result.user;
+    modules = result.modules;
+    year = String(fiscal());
+    showIdentity();
+    buildNav();
+    home();
+  } catch (exception) {
+    const main = $('main');
+    main.replaceChildren(hero('เปิดระบบไม่สำเร็จ', 'ตรวจสอบว่าเบราว์เซอร์อนุญาตให้ใช้ Local Storage'));
+    loadError(main, exception, start);
+  }
+}
+
+function showSheetStatus(state, detail = '') {
+  const labels = {
+    checking: 'กำลังตรวจสอบ', connected: 'เชื่อมต่อแล้ว', offline: 'ออฟไลน์',
+    setup_required: 'รอการตั้งค่า', unavailable: 'เข้าถึงชีตไม่ได้', unverified: 'ตรวจสอบไม่ได้'
+  };
+  $('sheetConnection').dataset.state = state;
+  $('sheetStatus').textContent = labels[state];
+  $('sheetDetail').textContent = detail;
+  $('checkSheets').disabled = state === 'checking';
+}
+
+async function checkSheetConnection() {
+  sheetCheck?.abort();
+  sheetCheck = null;
+  if (!navigator.onLine) {
+    showSheetStatus('offline', 'ใช้งานข้อมูลในเครื่องได้ตามปกติ');
+    return;
+  }
+  const controller = new AbortController();
+  sheetCheck = controller;
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  showSheetStatus('checking');
+  try {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      mode: 'cors', credentials: 'omit', cache: 'no-store', signal: controller.signal
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+      throw Error('Unexpected health response');
+    }
+    const result = await response.json();
+    if (sheetCheck !== controller) return;
+    if (result?.service !== 'ssho-sheets-health') throw Error('Unexpected health service');
+    switch (result.status) {
+      case 'connected':
+        showSheetStatus('connected', 'GAS อ่านชีตได้');
+        break;
+      case 'setup_required':
+        showSheetStatus('setup_required', 'ให้ผู้ดูแลรัน SetupSheet ใน Apps Script');
+        break;
+      case 'unavailable':
+        showSheetStatus('unavailable', 'ตรวจสอบสิทธิ์ของบัญชีที่ Deploy GAS ใน Google Sheets');
+        break;
+      default:
+        throw Error('Unknown sheet status');
+    }
+  } catch (error) {
+    if (sheetCheck !== controller) return;
+    const detail = controller.signal.aborted ? 'ใช้เวลาตรวจสอบเกิน 10 วินาที'
+      : 'ตรวจสอบ URL เวอร์ชัน Deployment และสิทธิ์เข้าถึง GAS';
+    showSheetStatus('unverified', detail);
+  } finally {
+    clearTimeout(timeout);
+    if (sheetCheck === controller) sheetCheck = null;
+  }
+}
+
+if (window.location.protocol === 'file:') {
+  $('sheetConnection').hidden = false;
+  $('checkSheets').onclick = checkSheetConnection;
+  window.addEventListener('online', checkSheetConnection);
+  window.addEventListener('offline', checkSheetConnection);
+  setInterval(() => {
+    if (!document.hidden && !sheetCheck) checkSheetConnection();
+  }, 5 * 60 * 1000);
+  start();
+  checkSheetConnection();
+} else {
+  document.body.classList.add('local-only-message');
+  $('nav').hidden = $('menu').hidden = true;
+  $('main').replaceChildren(hero('เปิดจากไฟล์ในเครื่อง', 'ดาวน์โหลด index.html แล้วเปิดไฟล์ด้วยเบราว์เซอร์บนเครื่องของคุณ'));
+}
+</script>
+</body>
+</html>
+
